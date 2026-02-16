@@ -1,0 +1,17 @@
+# Dependencias (Nunca subirlas)
+node_modules/
+dist/
+
+# Seguridad y Variables de Entorno
+.env
+.env.local
+
+# WhatsApp Web Session (Para que no se suba tu sesión abierta)
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Logs y Basura de Sistema
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store

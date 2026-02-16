@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WONEKTA | Dashboard & Reportes</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen flex flex-col text-slate-200 overflow-hidden">
+
+    <div class="app-overlay"></div>
+
+    <div id="loader" class="loader-container">
+        <div class="relative">
+            <div class="w-16 h-16 border-4 border-red-900 rounded-full animate-spin border-t-red-500"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i class="fa-solid fa-bolt text-red-500 text-lg"></i>
+            </div>
+        </div>
+        <h2 class="mt-6 text-2xl font-bold tracking-[0.2em] text-white">WONEKTA</h2>
+        <p class="text-xs text-slate-500 mt-2 uppercase tracking-wide">Cargando Sistema...</p>
+    </div>
+
+    <header class="glass-header px-4 md:px-8 pt-4 pb-0 shrink-0 z-20 flex flex-col gap-4">
+        <div class="flex justify-between items-center pb-2">
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex h-10 w-10 bg-gradient-to-br from-red-700 to-red-900 rounded-lg items-center justify-center shadow-lg shadow-red-900/40">
+                    <span class="font-bold text-white text-xl">W</span>
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-white leading-none">WONEKTA</h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="h-1.5 w-1.5 rounded-full bg-red-500 shadow-[0_0_8px_red]"></span>
+                        <span class="text-[9px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">SISTEMA INTEGRAL</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-6">
+                <button id="tabResumen" class="nav-tab active">RESUMEN</button>
+                <button id="tabListado" class="nav-tab">LISTADO</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto hide-scroll relative bg-slate-900/30">
+        <div id="viewResumen" class="p-4 md:p-8 max-w-7xl mx-auto space-y-6 fade-in-up">
+            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-slate-800/40 p-4 rounded-xl border border-white/5 shadow-lg">
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-900/80 p-1 rounded-lg border border-slate-700 flex">
+                        <button id="btnDashModeDay" class="px-4 py-1.5 rounded-md text-xs font-bold transition-all bg-slate-700 text-white shadow-md">DÍA</button>
+                        <button id="btnDashModeRange" class="px-4 py-1.5 rounded-md text-xs font-bold text-slate-400 hover:text-white transition-all">RANGO</button>
+                    </div>
+                </div>
+                <div class="flex gap-2 w-full xl:w-auto flex-1 max-w-2xl">
+                    <div class="relative flex-1">
+                        <span class="absolute top-1 left-2 text-[9px] text-slate-500 font-bold uppercase">Fecha</span>
+                        <input type="date" id="dashDateStart" class="w-full pl-2 pr-2 pt-4 pb-1 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:border-red-500 outline-none cursor-pointer">
+                    </div>
+                    <div class="relative flex-1 hidden" id="containerDashEnd">
+                        <span class="absolute top-1 left-2 text-[9px] text-slate-500 font-bold uppercase">Hasta</span>
+                        <input type="date" id="dashDateEnd" class="w-full pl-2 pr-2 pt-4 pb-1 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:border-red-500 outline-none cursor-pointer">
+                    </div>
+                </div>
+                <div class="relative w-full xl:w-auto">
+                    <button id="btnDashExec" class="w-full xl:w-64 px-4 py-3 bg-slate-900/80 border border-slate-700 rounded-lg text-xs font-bold text-white flex justify-between items-center hover:border-red-500 transition-colors">
+                        <span id="dashExecLabel">Todos los Ejecutivos</span>
+                        <i class="fa-solid fa-chevron-down text-slate-500"></i>
+                    </button>
+                    <div id="dashExecDropdown" class="absolute top-full mt-2 left-0 w-full bg-slate-800 border border-slate-600 rounded-xl shadow-2xl z-20 hidden max-h-60 overflow-y-auto p-2">
+                        <div class="flex justify-between px-2 pb-2 border-b border-slate-700 mb-2 sticky top-0 bg-slate-800 z-10">
+                            <span class="text-[10px] uppercase font-bold text-slate-500">Seleccionar</span>
+                            <button id="btnDashToggleAll" class="text-[10px] text-red-400 font-bold hover:text-red-300">Toggle All</button>
+                        </div>
+                        <div id="dashExecList" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="kpi-card p-5 group hover:bg-slate-800/80 transition-all">
+                    <div class="flex justify-between items-start mb-2"><div class="p-2 bg-slate-700/50 rounded-lg text-slate-300"><i class="fa-solid fa-layer-group"></i></div><span class="text-[10px] font-bold text-slate-500 uppercase">Total Gestión</span></div>
+                    <h3 class="text-3xl md:text-4xl font-extrabold text-white" id="kpiDashTotal">0</h3>
+                    <p class="text-xs text-slate-400 mt-1 font-medium">Registros</p>
+                </div>
+                <div class="kpi-card p-5 group hover:bg-slate-800/80 transition-all">
+                    <div class="flex justify-between items-start mb-2"><div class="p-2 bg-emerald-900/30 rounded-lg text-emerald-400"><i class="fa-solid fa-check"></i></div><span class="text-[10px] font-bold text-slate-500 uppercase">Exitosas</span></div>
+                    <h3 class="text-3xl md:text-4xl font-extrabold text-emerald-400" id="kpiDashSuccess">0</h3>
+                    <p class="text-xs text-emerald-500/60 mt-1 font-medium" id="kpiDashSuccessPct">0% Conversión</p>
+                </div>
+                <div class="kpi-card p-5 group hover:bg-slate-800/80 transition-all">
+                    <div class="flex justify-between items-start mb-2"><div class="p-2 bg-red-900/30 rounded-lg text-red-400"><i class="fa-solid fa-xmark"></i></div><span class="text-[10px] font-bold text-slate-500 uppercase">Rechazos</span></div>
+                    <h3 class="text-3xl md:text-4xl font-extrabold text-red-500" id="kpiDashReject">0</h3>
+                    <p class="text-xs text-red-500/60 mt-1 font-medium" id="kpiDashRejectPct">0% Tasa Rechazo</p>
+                </div>
+                <div class="kpi-card p-5 group hover:bg-slate-800/80 transition-all">
+                    <div class="flex justify-between items-start mb-2"><div class="p-2 bg-blue-900/30 rounded-lg text-blue-400"><i class="fa-solid fa-signal"></i></div><span class="text-[10px] font-bold text-slate-500 uppercase">Líneas con Uso</span></div>
+                    <h3 class="text-3xl md:text-4xl font-extrabold text-blue-400" id="kpiDashUse">0</h3>
+                    <p class="text-xs text-blue-500/60 mt-1 font-medium flex items-center gap-2"><span class="dot-pulse"></span> Actividad</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl overflow-hidden backdrop-blur-xl">
+                <div class="p-4 border-b border-slate-700/50 flex flex-col md:flex-row justify-between items-center bg-slate-800/30 gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500 border border-yellow-500/20"><i class="fa-solid fa-trophy"></i></div>
+                        <div><h3 class="font-bold text-white text-lg leading-none">Top Ejecutivos</h3><p class="text-[10px] text-slate-400 uppercase font-bold tracking-wide mt-0.5">Ranking de Ventas</p></div>
+                    </div>
+                    <button id="btnCopyReport" class="group px-4 py-2 bg-emerald-600/20 border border-emerald-500/30 rounded-lg text-emerald-400 hover:bg-emerald-600 hover:text-white transition-all text-xs font-bold uppercase tracking-wide flex items-center gap-2"><i class="fa-regular fa-copy"></i><span>Copiar Reporte</span></button>
+                </div>
+                <div class="p-0 overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[10px] uppercase text-slate-500 font-bold border-b border-slate-800">
+                                <th class="px-6 py-4">#</th><th class="px-6 py-4 w-full">Ejecutivo</th><th class="px-6 py-4 text-center">Total</th><th class="px-6 py-4 text-center text-emerald-500">Exitosas</th><th class="px-6 py-4 text-center text-red-500">Rechazos</th><th class="px-6 py-4 text-center text-blue-400">Con Uso</th><th class="px-6 py-4 text-right">Efectividad</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody" class="text-sm font-medium text-slate-300"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewListado" class="hidden">
+            <div class="bg-slate-900/60 backdrop-blur-md border-b border-white/5 z-10 sticky top-0">
+                <div class="px-4 md:px-8 py-3 flex flex-col gap-3">
+                    <div class="flex flex-col xl:flex-row gap-2 w-full items-start xl:items-center">
+                        <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex shrink-0">
+                            <button id="btnListModeDay" class="px-3 py-2 rounded text-[10px] font-bold transition-all bg-slate-600 text-white shadow-md">DÍA</button>
+                            <button id="btnListModeRange" class="px-3 py-2 rounded text-[10px] font-bold text-slate-400 hover:text-white transition-all">RANGO</button>
+                        </div>
+                        <div class="flex gap-2 flex-1 w-full xl:w-auto">
+                            <div class="relative flex-1">
+                                <span class="absolute top-1 left-2 text-[8px] text-slate-500 font-bold uppercase">Fecha</span>
+                                <input type="date" id="listDateStart" class="w-full pl-2 pr-2 pt-3 pb-1 bg-slate-800/80 border border-slate-700 rounded-lg text-[11px] text-white focus:border-red-500 outline-none">
+                            </div>
+                            <div class="relative flex-1 hidden" id="containerListEnd">
+                                <span class="absolute top-1 left-2 text-[8px] text-slate-500 font-bold uppercase">Hasta</span>
+                                <input type="date" id="listDateEnd" class="w-full pl-2 pr-2 pt-3 pb-1 bg-slate-800/80 border border-slate-700 rounded-lg text-[11px] text-white focus:border-red-500 outline-none">
+                            </div>
+                        </div>
+                        <div class="relative w-full xl:w-64">
+                            <button id="btnListExec" class="w-full px-3 py-2 bg-slate-800/80 border border-slate-700 rounded-lg text-xs font-bold text-white flex justify-between items-center hover:border-red-500 transition-colors h-[42px]">
+                                <span id="listExecLabel" class="truncate">Todos los Ejecutivos</span>
+                                <i class="fa-solid fa-chevron-down text-slate-500 ml-2"></i>
+                            </button>
+                            <div id="listExecDropdown" class="absolute top-full mt-2 left-0 w-full bg-slate-800 border border-slate-600 rounded-xl shadow-2xl z-20 hidden max-h-60 overflow-y-auto p-2">
+                                <div class="flex justify-between px-2 pb-2 border-b border-slate-700 mb-2 sticky top-0 bg-slate-800 z-10">
+                                    <span class="text-[10px] uppercase font-bold text-slate-500">Seleccionar</span>
+                                    <button id="btnListToggleAll" class="text-[10px] text-red-400 font-bold hover:text-red-300">Toggle All</button>
+                                </div>
+                                <div id="listExecList" class="space-y-1"></div>
+                            </div>
+                        </div>
+                        <button id="btnOpenExport" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-900/20 transition-all h-[42px] shrink-0">
+                            <i class="fa-solid fa-file-excel"></i> <span class="hidden md:inline">Exportar Excel</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-3 items-center">
+                         <div class="relative flex-1 w-full">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs"></i>
+                            </div>
+                            <input type="text" id="inputBusqueda" placeholder="Buscar Cliente, Folio, DN..." 
+                                class="w-full pl-9 pr-3 py-2 bg-slate-800/80 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500">
+                        </div>
+                        <div class="flex gap-2 items-center w-full md:w-auto overflow-x-auto hide-scroll">
+                            <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex shrink-0 mr-2">
+                                <button id="btnViewGrid" class="px-3 py-1.5 rounded text-white bg-slate-600 shadow-md transition-all"><i class="fa-solid fa-grip"></i></button>
+                                <button id="btnViewTable" class="px-3 py-1.5 rounded text-slate-500 hover:text-white transition-all"><i class="fa-solid fa-list"></i></button>
+                            </div>
+                            <button class="filter-tab active whitespace-nowrap px-4 py-1.5 rounded-full text-[10px] font-bold border border-transparent transition-all" data-type="all">TODOS</button>
+                            <button class="filter-tab whitespace-nowrap px-4 py-1.5 rounded-full text-[10px] font-bold border border-transparent transition-all text-slate-400" data-type="success">VENTAS</button>
+                            <button class="filter-tab whitespace-nowrap px-4 py-1.5 rounded-full text-[10px] font-bold border border-transparent transition-all text-slate-400" data-type="reject">RECHAZOS</button>
+                            <div class="ml-auto flex flex-col items-end px-2 border-l border-white/10 shrink-0">
+                                <span class="text-[8px] text-slate-500 uppercase font-bold">Total</span>
+                                <span class="text-xs font-bold text-white" id="kpiListTotal">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 md:p-8">
+                <div id="cardsGrid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 max-w-7xl mx-auto"></div>
+                <div id="tableView" class="hidden overflow-x-auto rounded-xl border border-slate-700 shadow-2xl">
+                    <table class="w-full text-left border-collapse bg-slate-900/80 backdrop-blur-xl">
+                        <thead>
+                            <tr class="text-[10px] uppercase text-slate-400 font-bold border-b border-slate-700 bg-slate-800 sticky top-0 z-10">
+                                <th class="px-4 py-3">Fecha</th>
+                                <th class="px-4 py-3">Folio</th>
+                                <th class="px-4 py-3">Cliente</th>
+                                <th class="px-4 py-3">Ejecutivo</th>
+                                <th class="px-4 py-3">DN Real</th>
+                                <th class="px-4 py-3">DN Transitorio</th>
+                                <th class="px-4 py-3 text-center">Estatus</th>
+                                <th class="px-4 py-3 text-center">Uso</th>
+                                <th class="px-4 py-3 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="text-xs text-slate-300"></tbody>
+                    </table>
+                </div>
+                <div id="loadMoreContainer" class="hidden py-8 flex justify-center fade-in-up">
+                    <button id="btnLoadMore" class="group relative px-8 py-3 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs uppercase tracking-widest hover:bg-slate-700 hover:text-white hover:border-red-500 transition-all shadow-lg">
+                        Cargar más <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+                <div id="emptyState" class="hidden flex flex-col items-center justify-center h-64 text-slate-600 mt-10">
+                    <i class="fa-solid fa-magnifying-glass text-4xl mb-4 opacity-20"></i>
+                    <p class="font-medium text-sm">No se encontraron resultados</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="detailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" id="modalContent">
+            <div class="relative p-6 pb-0">
+                <button id="btnCloseModal" class="absolute top-4 right-4 h-8 w-8 rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-red-600 transition-colors flex items-center justify-center z-10"><i class="fa-solid fa-xmark"></i></button>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">DETALLE DEL TRÁMITE</p>
+                <h3 class="text-lg font-bold text-white break-words pr-8" id="modalTitle">Cliente...</h3>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scroll space-y-4" id="modalBody"></div>
+            <div class="p-4 border-t border-slate-800 bg-slate-900/50 rounded-b-2xl">
+                <button id="btnModalFooterClose" class="w-full py-3 bg-white text-slate-900 font-bold text-sm rounded-xl hover:bg-slate-200 transition-colors shadow-lg">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="exportModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col" id="exportContent">
+            <div class="p-6 border-b border-slate-800 bg-slate-800/30 rounded-t-2xl">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-file-excel text-emerald-500"></i> Generar Reporte Excel</h3>
+                <p class="text-xs text-slate-400 mt-1">Configure los parámetros para descargar su reporte.</p>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="space-y-3">
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                        <input type="radio" name="exportOption" value="current" checked class="mt-1 accent-red-500">
+                        <div>
+                            <span class="block text-sm font-bold text-white group-hover:text-red-400 transition-colors">Usar Filtros Actuales</span>
+                            <span class="block text-xs text-slate-500">Exportar lo que está viendo actualmente.</span>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                        <input type="radio" name="exportOption" value="all" class="mt-1 accent-red-500">
+                        <div>
+                            <span class="block text-sm font-bold text-white group-hover:text-red-400 transition-colors">Todo el Historial</span>
+                            <span class="block text-xs text-slate-500">Descargar la base de datos completa.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-800 bg-slate-800/30 rounded-b-2xl flex gap-3 justify-end">
+                <button id="btnCancelExport" class="px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors text-xs font-bold">Cancelar</button>
+                <button id="btnDownloadCSV" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-xs shadow-lg flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> Descargar .CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
